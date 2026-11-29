@@ -1,5 +1,6 @@
 /vendor/
 .idea
+.env.local
 moosh.phar
 moosh.phar.zip
 debian/files
