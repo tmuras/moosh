@@ -49,6 +49,10 @@ echo "Building local_moosh $MOOSH_VERSION ($BUILD_VERSION)"
 # 2. Runtime dependencies only (the Marketplace forbids requiring admins to run composer).
 (cd "$PLUGIN/cli" && composer install --no-dev --no-interaction --prefer-dist --optimize-autoloader --quiet)
 find "$PLUGIN/cli/vendor" -type d -name .git -prune -exec rm -rf {} +
+# Drop bundled test suites: Marketplace validation requires Behat features to carry the plugin
+# tags (@local_moosh) and the vendored Moodle plugin skeletons do not.
+find "$PLUGIN/cli/vendor" -type d \( -iname tests -o -iname test \) -prune -exec rm -rf {} +
+find "$PLUGIN/cli" -name '*.feature' -delete
 
 # 3. Plugin boilerplate.
 HEADER='<?php
