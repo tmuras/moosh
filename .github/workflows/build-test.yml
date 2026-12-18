@@ -17,12 +17,12 @@ jobs:
       - name: Build code
         run: composer install
       - name: Zip build
-        run: zip -r vendor.zip vendor
+        run: tar czf vendor.tar.gz vendor
       - name: Upload build
         uses: actions/upload-artifact@v4
         with:
           name: moosh-vendor
-          path: vendor.zip
+          path: vendor.tar.gz
             
   test:
     strategy:
@@ -30,7 +30,7 @@ jobs:
       matrix:
         image: ["8.2", "8.1", "8.0", "7.4", "7.3", "7.2"]
     runs-on: ubuntu-latest
-    container: php:${{ matrix.image }}-cli-alpine
+    container: php:${{ matrix.image }}-cli
     needs: build
     steps:
       - name: Checkout code
@@ -42,7 +42,7 @@ jobs:
         with:
           name: moosh-vendor
       - name: Unzip build
-        run: unzip vendor.zip
+        run: tar xzf vendor.tar.gz
       - name: Run test
         run: php moosh.php | grep "moosh version"
       - name: Lint files
