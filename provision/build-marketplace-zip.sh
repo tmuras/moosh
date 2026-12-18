@@ -13,7 +13,8 @@
 #     LICENSE, README.md
 #     cli/                      (the complete moosh tool incl. vendor/, run as: php cli/moosh.php)
 #
-# Usage: provision/build-marketplace-zip.sh [output.zip]     (default: ./moosh-marketplace.zip)
+# Usage: [BUILD_VERSION=YYYYMMDDXX] provision/build-marketplace-zip.sh [output.zip]
+#        (default output: ./moosh-marketplace.zip)
 # Requires: git, composer, php, zip.
 #
 set -euo pipefail
@@ -30,8 +31,10 @@ done
 
 MOOSH_VERSION="$(sed -n "s/^define('MOOSH_VERSION', '\(.*\)');/\1/p" "$REPO/moosh.php")"
 [ -n "$MOOSH_VERSION" ] || { echo "Cannot detect MOOSH_VERSION in moosh.php" >&2; exit 1; }
-# Moodle version number: YYYYMMDDXX
-BUILD_VERSION="$(date +%Y%m%d)00"
+# Moodle version number: YYYYMMDDHH. Every upload needs a higher number than the previous one,
+# so the hour is used as the counter. Override with BUILD_VERSION=... if you must upload twice
+# within the same hour.
+BUILD_VERSION="${BUILD_VERSION:-$(date +%Y%m%d%H)}"
 
 STAGE="$(mktemp -d)"
 trap 'rm -rf "$STAGE"' EXIT
