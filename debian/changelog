@@ -1,3 +1,9 @@
+moosh (1.52-1) xenial; urgency=medium
+
+  * Upstream release 1.52
+
+ -- Tomasz Muras <nexor1984@gmail.com>  Fri, 18 Dec 2026 15:27:38 +0100
+
 moosh (1.51-1) xenial; urgency=medium
 
   * Upstream release 1.51
