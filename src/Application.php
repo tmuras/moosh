@@ -230,7 +230,7 @@ use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Output\OutputInterface;
 
 final class Application extends SymfonyApplication {
-    public const VERSION = '2.3';
+    public const VERSION = '2.4';
 
     private ?string $moodlePath = null;
     private ?MoodleVersion $moodleVersion = null;
