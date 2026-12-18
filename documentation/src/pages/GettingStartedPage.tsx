@@ -14,28 +14,62 @@ export function GettingStartedPage() {
         <h2 className="text-xl font-semibold">Requirements</h2>
         <ul className="list-disc list-inside space-y-1 text-muted-foreground">
           <li>PHP 8.3 or higher</li>
-          <li>Composer</li>
+          <li>Composer (only when installing from GitHub or with Composer)</li>
           <li>A working Moodle installation (5.2+)</li>
         </ul>
       </section>
 
       <section className="space-y-3">
-        <h2 className="text-xl font-semibold">Installation from github</h2>
+        <h2 className="text-xl font-semibold">Ubuntu package (PPA)</h2>
+        <p className="text-muted-foreground">
+          For Ubuntu 24.04 (noble). Installs the <code className="bg-muted px-1.5 py-0.5 rounded text-sm">moosh2</code> command
+          and keeps it up to date with the rest of the system:
+        </p>
+        <CodeBlock>{`sudo add-apt-repository ppa:zabuch/ppa
+sudo apt update
+sudo apt install moosh2`}</CodeBlock>
+      </section>
+
+      <section className="space-y-3">
+        <h2 className="text-xl font-semibold">PHAR file</h2>
+        <p className="text-muted-foreground">
+          A single file that works on any system with PHP. It is rebuilt automatically from the
+          latest code in the 2.x branch:
+        </p>
+        <CodeBlock>{`wget https://github.com/tmuras/moosh/releases/download/phar-latest/moosh.phar
+php moosh.phar --version
+
+# Optionally, make it available as the moosh2 command
+sudo install -m 755 moosh.phar /usr/local/bin/moosh2`}</CodeBlock>
+      </section>
+
+      <section className="space-y-3">
+        <h2 className="text-xl font-semibold">Installation from GitHub</h2>
         <CodeBlock>{`git clone -b 2.x https://github.com/tmuras/moosh.git moosh2
 cd moosh2
 composer install`}</CodeBlock>
-          <h2 className="text-xl font-semibold">Using composer</h2>
-          <CodeBlock>{`composer require tmuras/moosh:2.x@dev`}</CodeBlock>
+      </section>
+
+      <section className="space-y-3">
+        <h2 className="text-xl font-semibold">Using Composer</h2>
+        <CodeBlock>{`composer require tmuras/moosh:2.x@dev`}</CodeBlock>
       </section>
 
       <section className="space-y-3">
         <h2 className="text-xl font-semibold">Basic Usage</h2>
         <p className="text-muted-foreground">
-          moosh2 can be run using either entry point:
+          How you run moosh2 depends on how you installed it. The examples in this documentation
+          use <code className="bg-muted px-1.5 py-0.5 rounded text-sm">php moosh.php</code>; replace it with the form that
+          matches your installation:
         </p>
-        <CodeBlock>{`php moosh.php <command> [options] [arguments]
-# or
-php bin/moosh <command> [options] [arguments]`}</CodeBlock>
+        <CodeBlock>{`# Ubuntu package
+moosh2 <command> [options] [arguments]
+
+# PHAR file
+php moosh.phar <command> [options] [arguments]
+
+# GitHub checkout
+php moosh.php <command> [options] [arguments]`}</CodeBlock>
       </section>
 
       <section className="space-y-3">
