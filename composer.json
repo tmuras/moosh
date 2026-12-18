@@ -2,7 +2,7 @@
     "name": "tmuras2/moosh",
     "description": "moosh2 — Moodle Shell, rewritten with Symfony Console",
     "license": "GPL-3.0-or-later",
-    "homepage": "https://github.com/tmuras2/moosh",
+    "homepage": "https://github.com/tmuras/moosh",
     "keywords": ["moodle", "shell", "cli"],
     "type": "project",
     "require": {

@@ -1,7 +1,7 @@
 Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
 Upstream-Name: moosh2
-Upstream-Contact: Tomek Muras <tomek.muras@enovation.ie>
-Source: https://github.com/tmuras2/moosh
+Upstream-Contact: Tomasz Muras <nexor1984@gmail.com>
+Source: https://github.com/tmuras/moosh
 
 Files: *
 Copyright: 2012-2026 Tomasz Muras

@@ -2,52 +2,34 @@ name: Build and Test
 
 on:
   push:
-    branches: [ "master" ]
+    branches: [ "2.x" ]
   pull_request:
-    branches: [ "master" ]
+    branches: [ "2.x" ]
 
 jobs:
-
-  build:
-    runs-on: ubuntu-latest
-    container: composer:latest
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@v3
-      - name: Build code
-        run: composer install
-      - name: Zip build
-        run: zip -r vendor.zip vendor
-      - name: Upload build
-        uses: actions/upload-artifact@v4
-        with:
-          name: moosh-vendor
-          path: vendor.zip
-            
   test:
     strategy:
       fail-fast: false
       matrix:
-        image: ["8.2", "8.1", "8.0", "7.4", "7.3", "7.2"]
+        php: ["8.3", "8.4", "8.5"]
     runs-on: ubuntu-latest
-    container: php:${{ matrix.image }}-cli-alpine
-    needs: build
+    name: test (PHP ${{ matrix.php }})
     steps:
       - name: Checkout code
-        uses: actions/checkout@v3
-      - name: Remove vendor folder
-        run:  rm -rf vendor
-      - name: Download build
-        uses: actions/download-artifact@v4
+        uses: actions/checkout@v4
+
+      - name: Set up PHP
+        uses: shivammathur/setup-php@v2
         with:
-          name: moosh-vendor
-      - name: Unzip build
-        run: unzip vendor.zip
-      - name: Run test
-        run: php moosh.php | grep "moosh version"
+          php-version: ${{ matrix.php }}
+          tools: composer
+
+      - name: Install dependencies
+        run: composer install --no-interaction --prefer-dist
+
+      - name: Run moosh
+        run: php moosh.php --version | grep "moosh"
+
       - name: Lint files
         run: |
-          ls    
-          rm includes/config*class.php
-          rm -rf vendor external
-          find . -name '*.php' -print0 | xargs -0 -n1 php -l
+          find src bin stand_alone_scripts tests -name '*.php' -print0 | xargs -0 -n1 php -l > /dev/null
