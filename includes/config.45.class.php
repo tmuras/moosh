@@ -4350,7 +4350,7 @@ If you enable this setting, then profiling will be available in this site and yo
     public $profilingenabled;
 
     /**
-List of (comma or newline separated, absolute skipping wwwroot, callable) URLs that will be excluded from being profiled from the ones defined by \'Profile these\' setting.
+     * List of (comma or newline separated, absolute skipping wwwroot, callable) URLs that will be automatically profiled. Examples: /index.php, /course/view.php. Also accepts the * wildchar at any position. Examples: /mod/forum/*, /mod/[*]/view.php.
      *
      * @var string profilingexcluded Exclude profiling
      */
@@ -4364,7 +4364,7 @@ For easier detection, all the imported profiling runs will be prefixed with the 
     public $profilingimportprefix;
 
     /**
-List of (comma or newline separated, absolute skipping wwwroot, callable) URLs that will be automatically profiled. Examples: /index.php, /course/view.php. Also accepts the * wildchar at any position. Examples: /mod/forum/*, /mod/*/view.php.
+     * List of (comma or newline separated, absolute skipping wwwroot, callable) URLs that will be automatically profiled. Examples: /index.php, /course/view.php. Also accepts the * wildchar at any position. Examples: /mod/forum/*, /mod/[*]/view.php.
      *
      * @var string profilingincluded Profile these
      */
