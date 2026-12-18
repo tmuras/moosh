@@ -10,7 +10,7 @@ jobs:
 
     steps:
       - name: Checkout code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Set up PHP
         uses: shivammathur/setup-php@v2
@@ -28,13 +28,13 @@ jobs:
         run: php bin/moosh.phar list
 
       - name: Upload moosh.phar as artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: moosh-phar
-          path: moosh.phar
+          path: bin/moosh.phar
 
       - name: Create or update rolling release
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3
         with:
           tag_name: phar-latest
           name: moosh.phar (latest build)
@@ -42,7 +42,7 @@ jobs:
             Latest `moosh.phar` built from the `2.x` branch.
 
             Commit: ${{ github.sha }}
-          files: moosh.phar
+          files: bin/moosh.phar
           prerelease: true
           make_latest: false
         env:
