@@ -32,7 +32,7 @@ require_once $moosh_dir . '/includes/default_options.php';
 use GetOptionKit\ContinuousOptionParser;
 use GetOptionKit\OptionCollection;
 
-define('MOOSH_VERSION', '1.51');
+define('MOOSH_VERSION', '1.52');
 define('MOODLE_INTERNAL', true);
 
 // suppressing warnings for php > 8
@@ -226,7 +226,13 @@ if ($bootstrap_level === MooshCommand::$BOOTSTRAP_NONE) {
     setup_DB();
 } else {
     if ($bootstrap_level == MooshCommand::$BOOTSTRAP_FULL_NOCLI) {
-        $_SERVER['REMOTE_ADDR'] = 'localhost';
+        // Must be a real IP: Moodle treats an unparsable address (e.g. 'localhost') as "on cli"
+        // and then applies $CFG->blockedip to the request. MOOSH_REMOTE_ADDR overrides the default.
+        $remoteaddr = getenv('MOOSH_REMOTE_ADDR');
+        if ($remoteaddr === false || !filter_var($remoteaddr, FILTER_VALIDATE_IP)) {
+            $remoteaddr = '127.0.0.1';
+        }
+        $_SERVER['REMOTE_ADDR'] = $remoteaddr;
         $_SERVER['SERVER_PORT'] = 80;
         $_SERVER['SERVER_PROTOCOL'] = 'HTTP 1.1';
         $_SERVER['SERVER_SOFTWARE'] = 'PHP /' . phpversion() . ' Development Server';

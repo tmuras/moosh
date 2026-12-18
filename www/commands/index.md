@@ -91,6 +91,9 @@ Create a session (login) for admin user. Command returns session cookie name & v
 
     moosh admin-login
 
+The client address used for Moodle's IP restrictions (blockedip / allowedip) is 127.0.0.1.
+See user-login for how to override it with MOOSH_REMOTE_ADDR.
+
 
 apache-parse-extendedlog
 ------------------------
@@ -2851,8 +2854,18 @@ Example: login as student1 and fetch his dashboard page.
     $ moosh user-login student1
     MoodleSession:h6v2l11946ne16tejogs55vhcn
     $ curl -b 'MoodleSession=h6v2l11946ne16tejogs55vhcn' http://localhost/vanilla37/my/index.php
-    
-    
+
+Moodle applies its IP restrictions to this command, because it runs as a web request rather than as a CLI script.
+moosh presents itself as client address 127.0.0.1, so the login is refused if $CFG->blockedip covers 127.0.0.1,
+or if $CFG->allowedip is set and does not include it.
+To use a different client address, set the MOOSH_REMOTE_ADDR environment variable to a valid IPv4 or IPv6 address
+(an invalid value is ignored):
+
+    $ MOOSH_REMOTE_ADDR=192.0.2.10 moosh user-login student1
+
+The same applies to the other commands that run as a web request, such as admin-login.
+
+
 user-mod
 --------
 
