@@ -403,6 +403,16 @@ assert_exit_code "Delete exit code 0" 0 $EC
 assert_output_contains "Shows deleted" "Deleted" "$OUT"
 echo ""
 
+echo "--- Test: gradeitem:delete of an activity item ---"
+run_moosh activity:create -p "$MOODLE_PATH" --run assign 2 --name="Graded essay"
+run_moosh gradeitem:list 2 -p "$MOODLE_PATH" -o csv
+DEL_ITEM_ID=$(echo "$OUT" | grep "Graded essay" | cut -d, -f1)
+run_moosh gradeitem:delete $DEL_ITEM_ID -p "$MOODLE_PATH" --run
+EC=$?
+assert_exit_code "Delete exit code 0" 0 $EC
+assert_output_contains "Shows deleted" "Deleted grade item 'Graded essay'" "$OUT"
+echo ""
+
 echo "--- Test: gradeitem:mod help ---"
 run_moosh gradeitem:mod -p "$MOODLE_PATH" --help
 assert_output_contains "Help description" "Modify a grade item" "$OUT"

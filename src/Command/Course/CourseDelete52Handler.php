@@ -94,18 +94,29 @@ class CourseDelete52Handler extends BaseHandler
 
         $verbose->step('Deleting ' . count($courses) . ' course(s)');
 
+        $failed = false;
         foreach ($courses as $course) {
             $verbose->info("Deleting course \"{$course->shortname}\" (ID={$course->id})");
-            $result = delete_course($course);
-            if ($result) {
-                $output->writeln("Deleted course \"{$course->shortname}\" (ID={$course->id}).");
+            if ($this->deleteCourse($course, $input)) {
+                $output->writeln($this->getSuccessMessage($course, $input));
             } else {
+                $failed = true;
                 $output->writeln("<error>Failed to delete course \"{$course->shortname}\" (ID={$course->id}).</error>");
             }
         }
 
         fix_course_sortorder();
 
-        return Command::SUCCESS;
+        return $failed ? Command::FAILURE : Command::SUCCESS;
+    }
+
+    protected function deleteCourse(\stdClass $course, InputInterface $input): bool
+    {
+        return delete_course($course);
+    }
+
+    protected function getSuccessMessage(\stdClass $course, InputInterface $input): string
+    {
+        return "Deleted course \"{$course->shortname}\" (ID={$course->id}).";
     }
 }

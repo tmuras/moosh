@@ -64,7 +64,8 @@ Every command follows this structure:
 
 - `Application` detects Moodle version early (constructor, before command registration)
 - Handler naming: `{CommandName}{MajorMinor}Handler.php` (e.g., `CourseList52Handler.php`)
-- Currently all handlers target Moodle 5.2; when 5.3 arrives, add `{Name}53Handler.php` and version dispatch in `resolveHandler()`
+- `52` handlers are the default. When Moodle 5.3 needs different code, add `{Name}53Handler.php` (usually extending the `52` one) and dispatch in `resolveHandler()` with `$moodleVersion->isAtLeast('5.3')`; see `CourseDeleteCommand`
+- Commands that work only in a newer Moodle have the `#[SinceVersion('5.3')]` attribute on the command class and only a `53` handler; see `ApiTokenCreateCommand`
 
 ### Bootstrap Levels
 
@@ -130,6 +131,8 @@ Integration tests use a local Moodle instance. Set `MOODLE_DIR` to the Moodle in
 ```bash
 MOODLE_DIR=/var/www/html/moodle52 bash tests/test_course_list.sh
 ```
+
+The directory has to be named `moodle52` or `moodle53`: the name selects the test data in `tests/test_data_setup_*`. The database and the dataroot of that site are ERASED by `tests/clear.sh`.
 
 Test scripts source `tests/common.sh` which provides `run_moosh`, `assert_output_contains`, and other helpers. The `run_moosh` function captures output in `$OUT` — never pipe `run_moosh` through other commands (it runs in a subshell and `$OUT` won't propagate). Instead, call `run_moosh` first, then extract from `$OUT`:
 

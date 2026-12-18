@@ -135,9 +135,13 @@ assert_output_contains "Shows component" "theme_boost" "$OUT"
 echo ""
 
 echo "--- Test: Import to different theme ---"
-run_moosh theme:settings-import -p "$MOODLE_PATH" --target-theme classic "$EXPORT_FILE"
-assert_output_contains "Target theme" "classic" "$OUT"
-assert_output_contains "Target component" "theme_classic" "$OUT"
+if [ -d "$MOODLE_PATH/theme/classic" ]; then
+    run_moosh theme:settings-import -p "$MOODLE_PATH" --target-theme classic "$EXPORT_FILE"
+    assert_output_contains "Target theme" "classic" "$OUT"
+    assert_output_contains "Target component" "theme_classic" "$OUT"
+else
+    echo "SKIP: this Moodle does not include the Classic theme"
+fi
 echo ""
 
 echo "--- Test: Nonexistent target theme ---"

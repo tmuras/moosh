@@ -9,7 +9,7 @@
 source "$(dirname "$0")/common.sh"
 
 MOODLE_BASENAME="$(basename "${MOODLE_DIR:-/var/www/html/moodle52}")"
-DATAROOT="/opt/data/$MOODLE_BASENAME"
+DATAROOT=$(grep -oP "\\\$CFG->dataroot\s*=\s*['\"]\K[^'\"]+" "$MOODLE_DIR/config.php")
 
 echo "=== moosh2 data:check integration tests ==="
 echo "Moodle path: $MOODLE_PATH"

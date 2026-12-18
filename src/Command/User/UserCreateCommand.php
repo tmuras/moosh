@@ -58,6 +58,10 @@ class UserCreateCommand extends BaseCommand
 
     private function resolveHandler(?MoodleVersion $moodleVersion): BaseHandler
     {
-        return new UserCreate52Handler();
+        if ($moodleVersion !== null && !$moodleVersion->isAtLeast('5.3')) {
+            return new UserCreate52Handler();
+        }
+
+        return new UserCreate53Handler();
     }
 }

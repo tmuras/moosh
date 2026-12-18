@@ -45,6 +45,10 @@ class UserDeleteCommand extends BaseCommand
 
     private function resolveHandler(?MoodleVersion $v): BaseHandler
     {
-        return new UserDelete52Handler();
+        if ($v !== null && !$v->isAtLeast('5.3')) {
+            return new UserDelete52Handler();
+        }
+
+        return new UserDelete53Handler();
     }
 }

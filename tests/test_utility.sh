@@ -196,8 +196,8 @@ echo "--- Test: Eval simple ---"
 run_moosh php:eval 'echo $CFG->wwwroot' -p "$MOODLE_PATH"
 EC=$?
 assert_exit_code "Eval exit code 0" 0 $EC
-MOODLE_BASENAME="$(basename "${MOODLE_DIR:-/var/www/html/moodle52}")"
-assert_output_contains "Shows wwwroot" "$MOODLE_BASENAME" "$OUT"
+WWWROOT=$(grep -oP "\\\$CFG->wwwroot\s*=\s*['\"]\K[^'\"]+" "$MOODLE_DIR/config.php")
+assert_output_contains "Shows wwwroot" "$WWWROOT" "$OUT"
 echo ""
 
 echo "--- Test: Eval DB query ---"

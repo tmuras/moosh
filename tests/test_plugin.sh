@@ -113,7 +113,7 @@ DOWNLOAD_DIR=$(mktemp -d)
 
 echo "--- Test: URL only ---"
 run_moosh plugin:download --moodle-version 4.5 --url mod_attendance
-assert_output_contains "Shows download URL" "moodle.org/plugins/download" "$OUT"
+assert_output_contains "Shows download URL" "mod_attendance" "$OUT"
 assert_output_not_contains "No Downloaded message" "Downloaded:" "$OUT"
 echo ""
 

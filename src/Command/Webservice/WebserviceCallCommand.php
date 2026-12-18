@@ -70,6 +70,10 @@ class WebserviceCallCommand extends BaseCommand
 
     private function resolveHandler(?MoodleVersion $moodleVersion): BaseHandler
     {
-        return new WebserviceCall52Handler();
+        if ($moodleVersion !== null && !$moodleVersion->isAtLeast('5.3')) {
+            return new WebserviceCall52Handler();
+        }
+
+        return new WebserviceCall53Handler();
     }
 }

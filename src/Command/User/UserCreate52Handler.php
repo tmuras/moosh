@@ -112,7 +112,7 @@ class UserCreate52Handler extends BaseHandler
             }
 
             $verbose->info("Creating user: $username");
-            $id = user_create_user($user);
+            $id = $this->createUser($user);
             $verbose->done("Created user $username with ID $id");
 
             if ($notify) {
@@ -150,5 +150,10 @@ class UserCreate52Handler extends BaseHandler
         $formatter->display($headers, $rows);
 
         return Command::SUCCESS;
+    }
+
+    protected function createUser(\stdClass $user): int
+    {
+        return user_create_user($user);
     }
 }

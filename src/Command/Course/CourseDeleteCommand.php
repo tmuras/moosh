@@ -43,6 +43,9 @@ class CourseDeleteCommand extends BaseCommand
 
                 Dry-run mode (no --run) always reports whether a backup would be
                 created, so you can verify before committing.
+
+                Courses are deleted immediately, even when Moodle 5.3 is configured to
+                delete them asynchronously. Use --async to leave the deletion to cron.
                 HELP);
         $this->handler->configureCommand($this);
     }
@@ -56,6 +59,10 @@ class CourseDeleteCommand extends BaseCommand
 
     private function resolveHandler(?MoodleVersion $v): BaseHandler
     {
-        return new CourseDelete52Handler();
+        if ($v !== null && !$v->isAtLeast('5.3')) {
+            return new CourseDelete52Handler();
+        }
+
+        return new CourseDelete53Handler();
     }
 }

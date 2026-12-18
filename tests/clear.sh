@@ -47,7 +47,25 @@ DB_NAME=$(grep -oP "\\\$CFG->dbname\s*=\s*'\K[^']+" "$CONFIG_FILE")
 DB_USER=$(grep -oP "\\\$CFG->dbuser\s*=\s*'\K[^']+" "$CONFIG_FILE")
 DB_PASS=$(grep -oP "\\\$CFG->dbpass\s*=\s*'\K[^']+" "$CONFIG_FILE")
 DB_HOST=$(grep -oP "\\\$CFG->dbhost\s*=\s*'\K[^']+" "$CONFIG_FILE")
-DATAROOT="/opt/data/$MOODLE_VERSION"
+# Optional non-default port from $CFG->dboptions (the mysql client honours MYSQL_TCP_PORT).
+DB_PORT=$(grep -oP "['\"]dbport['\"]\s*=>\s*['\"]?\K[0-9]+" "$CONFIG_FILE" || true)
+if [ -n "$DB_PORT" ]; then
+    export MYSQL_TCP_PORT="$DB_PORT"
+fi
+
+DATAROOT=$(grep -oP "\\\$CFG->dataroot\s*=\s*['\"]\K[^'\"]+" "$CONFIG_FILE")
+# data.tar.gz contains a single top-level directory named after the version, so the
+# dataroot must have the same name. This also guards the rm -rf below.
+if [ "$(basename "$DATAROOT")" != "$MOODLE_VERSION" ] || [ ! -d "$DATAROOT" ]; then
+    echo "ERROR: dataroot '$DATAROOT' must be an existing directory named '$MOODLE_VERSION'."
+    exit 1
+fi
+
+# Only use sudo when some of the dataroot belongs to another user.
+SUDO="sudo"
+if [ -z "$(find "$DATAROOT" ! -user "$(id -un)" -print -quit 2>/dev/null)" ]; then
+    SUDO=""
+fi
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 
 SETUP_DIR="$SCRIPT_DIR/test_data_setup_${MOODLE_VERSION}"
@@ -88,14 +106,18 @@ echo "Database restored. ($((SECONDS - STEP_START))s)"
 # Clear dataroot.
 echo "Clearing dataroot '$DATAROOT'..."
 STEP_START=$SECONDS
-sudo rm -rf "${DATAROOT:?}"/*
+$SUDO rm -rf "${DATAROOT:?}"/*
 echo "Dataroot cleared. ($((SECONDS - STEP_START))s)"
 
 # Restore dataroot from archive.
 echo "Restoring dataroot from data.tar.gz..."
 STEP_START=$SECONDS
-sudo tar -xzf "$DATA_FILE" -C "$(dirname "$DATAROOT")"
-sudo chown -R $USER $DATAROOT
+$SUDO tar -xzf "$DATA_FILE" -C "$(dirname "$DATAROOT")"
+$SUDO chown -R "$USER" "$DATAROOT"
 echo "Dataroot restored. ($((SECONDS - STEP_START))s)"
+
+# The first command after a restore may rebuild caches and print notices, which would get mixed with
+# the output checked by the tests.
+XDEBUG_MODE=off php "$(dirname "$0")/../moosh.php" site:info -p "$MOODLE_DIR/public" > /dev/null 2>&1 || true
 
 echo "=== Done in $((SECONDS - TOTAL_START))s ==="

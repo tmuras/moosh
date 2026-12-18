@@ -40,6 +40,10 @@ class FontawesomeList52Handler extends BaseHandler
 
         $scssPath = $CFG->dirroot . '/theme/boost/scss/fontawesome/_variables.scss';
         if (!file_exists($scssPath)) {
+            // Moodle 5.3 keeps it outside of the public directory.
+            $scssPath = dirname($CFG->dirroot) . '/lib/bundles/fontawesome/scss/_variables.scss';
+        }
+        if (!file_exists($scssPath)) {
             $output->writeln('<error>Font Awesome SCSS variables file not found.</error>');
             return Command::FAILURE;
         }

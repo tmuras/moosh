@@ -69,6 +69,9 @@ class GradeItemDelete52Handler extends BaseHandler
 
         $verbose->step('Deleting ' . count($ids) . ' grade item(s)');
 
+        // Moodle deletes files of activity grade items with the file storage class, but does not load it.
+        get_file_storage();
+
         foreach ($ids as $id) {
             $id = (int) $id;
             $gi = \grade_item::fetch(['id' => $id]);

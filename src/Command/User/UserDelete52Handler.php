@@ -112,10 +112,15 @@ class UserDelete52Handler extends BaseHandler
 
         foreach ($userRecords as $record) {
             $verbose->info("Deleting user \"{$record->username}\" (ID={$record->id})");
-            user_delete_user($record);
+            $this->deleteUser($record);
             $output->writeln("Deleted user \"{$record->username}\" (ID={$record->id}).");
         }
 
         return Command::SUCCESS;
+    }
+
+    protected function deleteUser(\stdClass $user): void
+    {
+        user_delete_user($user);
     }
 }

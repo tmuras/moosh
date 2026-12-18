@@ -49,6 +49,10 @@ class TaskRunCommand extends BaseCommand
 
     private function resolveHandler(?MoodleVersion $moodleVersion): BaseHandler
     {
-        return new TaskRun52Handler();
+        if ($moodleVersion !== null && !$moodleVersion->isAtLeast('5.3')) {
+            return new TaskRun52Handler();
+        }
+
+        return new TaskRun53Handler();
     }
 }

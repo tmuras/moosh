@@ -1,0 +1,1 @@
+../test_data_setup_moodle52/setup_testdata.php
