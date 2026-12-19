@@ -56,7 +56,7 @@ class ResultFormatter
             fputcsv($stream, $row);
         }
         rewind($stream);
-        $this->output->write(stream_get_contents($stream));
+        $this->output->write(stream_get_contents($stream), false, OutputInterface::OUTPUT_RAW);
         fclose($stream);
     }
 
@@ -72,6 +72,9 @@ class ResultFormatter
         foreach ($rows as $row) {
             $data[] = array_combine($headers, $row);
         }
-        $this->output->writeln(json_encode($data, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE));
+        $this->output->writeln(
+            json_encode($data, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE),
+            OutputInterface::OUTPUT_RAW,
+        );
     }
 }
