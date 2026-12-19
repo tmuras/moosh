@@ -106,6 +106,20 @@ php moosh.php user:list`}</CodeBlock>
       </section>
 
       <section className="space-y-3">
+        <h2 className="text-xl font-semibold">Shell Completion</h2>
+        <p className="text-muted-foreground">
+          Bash and zsh can complete command names and their options. The Ubuntu package sets this
+          up for <code className="bg-muted px-1.5 py-0.5 rounded text-sm">moosh2</code> (from version 2.5). With a GitHub
+          checkout, use the files in the <code className="bg-muted px-1.5 py-0.5 rounded text-sm">completions/</code> directory:
+        </p>
+        <CodeBlock>{`# bash: add to ~/.bashrc
+source /path/to/moosh2/completions/moosh.bash
+
+# zsh: add to ~/.zshrc, after compinit
+source /path/to/moosh2/completions/_moosh`}</CodeBlock>
+      </section>
+
+      <section className="space-y-3">
         <h2 className="text-xl font-semibold">Getting Help</h2>
         <p className="text-muted-foreground">
           Use the <code className="bg-muted px-1.5 py-0.5 rounded text-sm">help</code> command

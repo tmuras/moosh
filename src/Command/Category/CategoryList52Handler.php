@@ -68,7 +68,7 @@ class CategoryList52Handler extends BaseHandler
 
         $command->addExampleUsage('List all categories', '');
         $command->addExampleUsage('List top-level categories', '--parent=0');
-        $command->addExampleUsage('List visible top-level categories', '--visible=yes --top-level');
+        $command->addExampleUsage('List visible top-level categories', '--is=visible --is=top-level');
         $command->addExampleUsage('List categories as JSON', '-o json');
         $command->addExampleUsage('Output only category IDs', '--id-only');
     }

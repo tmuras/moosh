@@ -140,7 +140,7 @@ class CourseList52Handler extends BaseHandler
         $this->configureNumericFilters($command);
 
         $command->addExampleUsage('List all courses', '');
-        $command->addExampleUsage('List visible non-empty courses', '--visible=yes --empty=no');
+        $command->addExampleUsage('List visible non-empty courses', '--is=visible --is-not=empty');
         $command->addExampleUsage('List courses in a category (and subcategories)', '--category=5');
         $command->addExampleUsage('Output as JSON', '-o json');
         $command->addExampleUsage('Show only course IDs', '--id-only');

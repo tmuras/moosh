@@ -9,7 +9,7 @@ import { categories } from '@/data/categories';
 const features = [
   {
     icon: Terminal,
-    title: 'Nearly 200 Commands',
+    title: 'Over 200 Commands',
     description: 'CLI tools for managing everything Moodle - courses, users, plugins, roles, and more.',
   },
   {

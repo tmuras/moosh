@@ -6,7 +6,7 @@ export const categories: Category[] = [
   { slug: 'ai', label: 'AI', description: 'AI provider management and usage reports' },
   { slug: 'apache', label: 'Apache', description: 'Apache access-log analysis tools' },
   { slug: 'apitoken', label: 'API Token', description: 'Personal access tokens for the REST API (Moodle 5.3+)' },
-  { slug: 'audit', label: 'Audit', description: 'Security auditing and password checking' },
+  { slug: 'audit', label: 'Audit', description: 'Security audits: passwords, tokens, stored XSS, files and code' },
   { slug: 'auth', label: 'Auth', description: 'Authentication plugin management' },
   { slug: 'backup', label: 'Backup', description: 'Backup file inspection and management' },
   { slug: 'badge', label: 'Badge', description: 'Badge creation, modification, and deletion' },

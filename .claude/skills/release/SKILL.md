@@ -5,7 +5,7 @@ description: Cut the next moosh2 release — bump version, add debian/changelog 
 
 # Release moosh2
 
-The procedure is the script `~/git/varia/moosh2-release.sh`. It asks for confirmations and passphrases (signing key, GPG), so the user runs it in their own terminal: do not run it for them, and do not answer its questions.
+The procedure is the script `~/git/varia/moosh2-release.sh`. It pushes, uploads and publishes without asking for confirmation, and asks only for passphrases (signing key, GPG), so the user runs it in their own terminal: do not run it for them.
 
     ~/git/varia/moosh2-release.sh                       # full release
     STEPS="moodle deploy" ~/git/varia/moosh2-release.sh # only publish the hashes of new weekly Moodle releases

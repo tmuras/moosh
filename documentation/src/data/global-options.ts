@@ -33,12 +33,6 @@ export const globalOptions: GlobalOption[] = [
     description: 'Skip the ownership check for the Moodle data directory. Useful when running moosh as a different user than the web server.',
   },
   {
-    name: '--performance',
-    shortcut: '-t',
-    type: 'value_none',
-    description: 'Show performance and timing information after command execution.',
-  },
-  {
     name: '--output',
     shortcut: '-o',
     type: 'value_required',
