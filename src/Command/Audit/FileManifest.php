@@ -78,6 +78,12 @@ class FileManifest
         return gzencode($data, 9);
     }
 
+    /** @param array<string, true> $paths */
+    public function withPaths(array $paths): self
+    {
+        return new self($this->release, $this->paths + $paths);
+    }
+
     public function has(string $path): bool
     {
         return isset($this->paths[$path]);

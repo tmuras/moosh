@@ -54,6 +54,10 @@ php moosh.php audit:code --check-hashes --fail-on-issues -o csv`}</CodeBlock>
           With <code className="bg-muted px-1.5 py-0.5 rounded text-sm">--check-hashes</code> it also compares the content,
           using a database of the files of every weekly Moodle 5.3 release.
         </p>
+        <p className="text-muted-foreground">
+          This includes the <code className="bg-muted px-1.5 py-0.5 rounded text-sm">vendor/</code> directory installed by
+          Composer, except for the few files which Composer generates itself.
+        </p>
         <CodeBlock>{`php moosh.php audit:code --check-hashes    # downloads the database on first use
 php moosh.php audit:code --update-hashes   # downloads it again`}</CodeBlock>
         <p className="text-muted-foreground">

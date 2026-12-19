@@ -51,11 +51,16 @@ class AuditCodeCommand extends BaseCommand
                   modified        the content is not from any release
                   other-release   the content is from another release than the installed one
 
+                vendor/, installed with Composer, is checked too: additional files and changes of the
+                packages. The files which Composer generates (vendor/autoload.php, vendor/bin/ and
+                the loader files in vendor/composer/) differ between installations and can not be
+                verified. Packages installed from source (--prefer-source) are reported as different.
+
                 A new directory is listed once, with the number of files and PHP files inside, and
                 the component name if it is a plugin.
 
                 config.php of the site, vendor/, node_modules/ and .git/ are expected additions and
-                are not checked, unless --all is given.
+                are not checked, unless --all is given or, for vendor/, with --check-hashes.
                 HELP);
 
         $this->handler->configureCommand($this);

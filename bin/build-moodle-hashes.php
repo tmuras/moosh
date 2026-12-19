@@ -12,6 +12,10 @@
  * Without --repo a clone without file contents is kept in ~/.cache/moosh and updated.
  * With --repo the given clone of moodle.git is read and not fetched.
  *
+ * vendor/ is not part of Moodle releases. It is installed with Composer from the composer.lock of each
+ * release (kept in ~/.cache/moosh, without running scripts or plugins) and its files are hashed too.
+ * COMPOSER_BINARY sets the Composer to use.
+ *
  * @copyright  2012 onwards Tomasz Muras
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
@@ -93,6 +97,62 @@ $commits = array_merge(
         '--grep=^(weekly release|Moodle release) 5\.3', FIRST_TAG . '..' . $ref))),
 );
 
+/**
+ * Files which Composer generates. Their content depends on its version and options, so they are
+ * stored with an empty hash: expected, but not verifiable.
+ */
+function isGenerated(string $path): bool {
+    return preg_match('~^vendor/(autoload\.php|bin/[^/]+|composer/(autoload_\w+\.php|ClassLoader\.php'
+        . '|InstalledVersions\.php|installed\.(php|json)|platform_check\.php|LICENSE))$~', $path) === 1;
+}
+
+/**
+ * Install vendor/ of one composer.lock and hash it.
+ *
+ * @return array<string, string> Hex hash, or empty, of every file by path.
+ */
+function vendorFiles(string $repo, string $commit): array {
+    $lock = trim(git($repo, 'rev-parse', "$commit:composer.lock"));
+    $directory = dirname(HashDatabase::cacheFile(BRANCH)) . "/vendor-$lock";
+    if (!is_file("$directory/complete")) {
+        is_dir($directory) || mkdir($directory, 0700, true) || fail("Can not create $directory");
+        foreach (['composer.json', 'composer.lock'] as $name) {
+            file_put_contents("$directory/$name", git($repo, 'show', "$commit:$name")) !== false
+                || fail("Can not write $directory/$name");
+        }
+        echo "Installing vendor/ in $directory\n";
+        // It would name another file than composer.json.
+        putenv('COMPOSER');
+        // With the development packages: their files are a superset of an installation without them.
+        $process = proc_open([getenv('COMPOSER_BINARY') ?: 'composer', 'install', '--working-dir=' . $directory,
+            '--prefer-dist', '--no-scripts', '--no-plugins', '--no-interaction', '--ignore-platform-reqs',
+            '--no-progress'], [1 => STDERR, 2 => STDERR], $pipes);
+        if (proc_close($process) !== 0) {
+            fail('composer install failed');
+        }
+        touch("$directory/complete");
+    }
+
+    $files = [];
+    $iterator = new RecursiveIteratorIterator(
+        new RecursiveDirectoryIterator("$directory/vendor", FilesystemIterator::SKIP_DOTS),
+        RecursiveIteratorIterator::SELF_FIRST,
+    );
+    foreach ($iterator as $file) {
+        $path = substr($file->getPathname(), strlen($directory) + 1);
+        // Composer falls back to a clone when a download fails, which has other files than the archive.
+        if ($file->getFilename() === '.git') {
+            fail("$path: a package was installed from source, not from an archive. Remove $directory and run again.");
+        }
+        if (!$file->isLink() && $file->isFile()) {
+            $files[$path] = isGenerated($path) ? '' : bin2hex(HashDatabase::hashFile($file->getPathname())
+                ?? fail("Can not read $path"));
+        }
+    }
+
+    return $files;
+}
+
 $temporary = tempnam(sys_get_temp_dir(), 'hashes');
 register_shutdown_function(fn() => @unlink($temporary));
 $db = new PDO("sqlite:$temporary", options: [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
@@ -110,6 +170,8 @@ $store = function (string $path, array $range) use ($addFile) {
 
 // Path => [hash, first release, last release] of the current content.
 $open = [];
+// Releases with the same composer.lock share vendor/.
+$vendors = [];
 foreach ($commits as $id => $commit) {
     $version = git($repo, 'show', "$commit:public/version.php");
     if (!preg_match('/^\$release\s*=\s*\'([^\']+)\'/m', $version, $release)
@@ -127,6 +189,8 @@ foreach ($commits as $id => $commit) {
             $files[$path] = $hash;
         }
     }
+    $lock = trim(git($repo, 'rev-parse', "$commit:composer.lock"));
+    $files += $vendors[$lock] ??= vendorFiles($repo, $commit);
     foreach ($open as $path => $range) {
         if (($files[$path] ?? null) !== $range[0]) {
             $store($path, $range);
