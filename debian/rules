@@ -10,14 +10,18 @@ override_dh_auto_build:
 	php -d phar.readonly=0 bin/build-phar.php
 	# Smoke test: the phar must at least report its version.
 	php bin/moosh.phar --version
+	php bin/generate-completions.php --name=moosh2 debian/completions-build
 
 override_dh_auto_install:
 	install -D -m 0755 bin/moosh.phar debian/moosh2/usr/bin/moosh2
 	install -D -m 0755 stand_alone_scripts/log-export.php debian/moosh2/usr/bin/moosh2-log-export
 	install -D -m 0755 stand_alone_scripts/file-stats.php debian/moosh2/usr/bin/moosh2-file-stats
+	install -D -m 0644 debian/completions-build/moosh2.bash debian/moosh2/usr/share/bash-completion/completions/moosh2
+	install -D -m 0644 debian/completions-build/_moosh2 debian/moosh2/usr/share/zsh/vendor-completions/_moosh2
 
 override_dh_auto_clean:
 	rm -f bin/moosh.phar
+	rm -rf debian/completions-build
 
 # No test suite to run at package build time.
 override_dh_auto_test:

@@ -16,6 +16,7 @@ Run from the repository root, on the `2.x` branch. Do the steps in order and sto
 
 - Read the current version from @src/Application.php (`public const VERSION`).
 - Increase the minor version by 1 (for example 2.9 -> 2.10) and update it in @src/Application.php.
+- Regenerate the shell completions: `php bin/generate-completions.php`.
 - Add an entry at the TOP of @debian/changelog in this format (X = new version, date from `date -R`):
 
 ```
@@ -30,7 +31,7 @@ moosh2 (2.X-1) noble; urgency=medium
 
 ## 2. Commit and push to 2.x
 
-- Commit only `src/Application.php` and `debian/changelog` with message `Release 2.X`.
+- Commit only `src/Application.php`, `debian/changelog` and `completions/` with message `Release 2.X`.
 - Pushing publishes the release commit and triggers the CI workflows (tests and the `phar-latest` build). Ask the user for confirmation, then `git push origin 2.x`.
 
 ## 3. Build the Debian source package
