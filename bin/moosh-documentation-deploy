@@ -34,6 +34,15 @@ set +a
 : "${DEPLOY_SSH_USER:?DEPLOY_SSH_USER not set in .env.local}"
 : "${DEPLOY_SSH_HOST:?DEPLOY_SSH_HOST not set in .env.local}"
 
+# Hash database for audit:code --check-hashes, published as part of the site (rsync --delete).
+# SKIP_HASHES=1 publishes the already built one.
+if [ -z "${SKIP_HASHES:-}" ]; then
+    php "$ROOT_DIR/bin/build-moodle-hashes.php"
+elif [ ! -f "$DOC_DIR/public/data/moodle-hashes-503.sqlite.gz.sig" ]; then
+    echo "SKIP_HASHES is set, but there is no signed hash database" >&2
+    exit 1
+fi
+
 cd "$DOC_DIR"
 
 if [ ! -d node_modules ]; then
