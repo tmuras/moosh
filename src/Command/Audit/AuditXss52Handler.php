@@ -23,11 +23,10 @@ use Symfony\Component\Console\Output\OutputInterface;
  */
 class AuditXss52Handler extends BaseHandler
 {
+    use ScriptDetectionTrait;
+
     /** Logs and caches, not displayed as content. */
     private const SKIP_TABLES = 'logstore_standard_log,log,sessions,config_log,task_log,upgrade_log,backup_logs,cache_filters,cache_text';
-
-    /** Attributes whose value is followed by the browser. */
-    private const URL_ATTRIBUTES = ['href', 'src', 'action', 'formaction', 'data', 'xlink:href', 'poster', 'background'];
 
     public function configureCommand(Command $command): void
     {
@@ -162,69 +161,6 @@ class AuditXss52Handler extends BaseHandler
         } finally {
             $records->close();
         }
-    }
-
-    /**
-     * Find JavaScript in one value.
-     *
-     * @return array<string, int> Offset of the first occurrence, by type of the finding.
-     */
-    private function analyse(string $value): array
-    {
-        $found = [];
-
-        preg_match_all(
-            '~<([a-z][^\s/<>]*)((?:"[^"]*"|\'[^\']*\'|[^\'"<>])*+)~i',
-            $value,
-            $tags,
-            PREG_SET_ORDER | PREG_OFFSET_CAPTURE,
-        );
-        foreach ($tags as $tag) {
-            $offset = $tag[0][1];
-            if (strcasecmp($tag[1][0], 'script') === 0) {
-                $found['script-tag'] ??= $offset;
-            }
-            preg_match_all(
-                '~([^\s/=<>"\']+)(?:\s*=\s*("[^"]*"|\'[^\']*\'|[^\s>]+))?~',
-                $tag[2][0],
-                $attributes,
-                PREG_SET_ORDER,
-            );
-            foreach ($attributes as $attribute) {
-                $name = strtolower($attribute[1]);
-                if (!isset($attribute[2])) {
-                    continue;
-                }
-                if (preg_match('~^on[a-z]+$~', $name)) {
-                    $found['event-handler'] ??= $offset;
-                } else if ($name === 'srcdoc') {
-                    $found['srcdoc'] ??= $offset;
-                } else if (in_array($name, self::URL_ATTRIBUTES, true) && $this->isScriptUrl(trim($attribute[2], '"\''))) {
-                    $found['script-url'] ??= $offset;
-                }
-            }
-        }
-
-        // Markdown link: [text](javascript:...)
-        if (preg_match('~\]\(\s*(?:javascript|vbscript|data:text/html)~i', $value, $match, PREG_OFFSET_CAPTURE)) {
-            $found['script-url'] ??= $match[0][1];
-        }
-        // A link stored on its own, e.g. in a URL column. It has to look like code,
-        // otherwise a title like "JavaScript: the basics" would match.
-        if ($this->isScriptUrl($value) && preg_match('~[(=`<]~', $value)) {
-            $found['script-url'] ??= 0;
-        }
-
-        return $found;
-    }
-
-    private function isScriptUrl(string $url): bool
-    {
-        // Browsers decode entities and ignore white space and control characters inside the scheme.
-        $url = html_entity_decode($url, ENT_QUOTES | ENT_HTML5, 'UTF-8');
-        $url = preg_replace('~[\x00-\x20]+~', '', $url);
-
-        return preg_match('~^(?:javascript:(?!(?:void\((?:0)?\))?;?$)|vbscript:|data:text/html)~i', $url) === 1;
     }
 
     /** One line of the value around the finding, safe to print on a terminal. */

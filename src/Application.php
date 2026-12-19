@@ -39,6 +39,7 @@ use Moosh2\Command\Session\SessionKillCommand;
 use Moosh2\Command\Site\SiteInfoCommand;
 use Moosh2\Command\System\SystemCheckCommand;
 use Moosh2\Command\Audit\AuditBruteforceCommand;
+use Moosh2\Command\Audit\AuditDataCommand;
 use Moosh2\Command\Audit\AuditPasswordCommand;
 use Moosh2\Command\Audit\AuditTokensCommand;
 use Moosh2\Command\Audit\AuditXssCommand;
@@ -421,6 +422,7 @@ final class Application extends SymfonyApplication {
         $this->addCommand(new AuditPasswordCommand($this->moodleVersion));
         $this->addCommand(new AuditTokensCommand($this->moodleVersion));
         $this->addCommand(new AuditXssCommand($this->moodleVersion));
+        $this->addCommand(new AuditDataCommand($this->moodleVersion));
         $this->addCommand(new AuthListCommand($this->moodleVersion));
         $this->addCommand(new AuthInfoCommand($this->moodleVersion));
         $this->addCommand(new AuthModCommand($this->moodleVersion));
